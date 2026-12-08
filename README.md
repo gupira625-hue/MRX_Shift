@@ -63,3 +63,5 @@ The agent is currently a deterministic local command parser, not an LLM. No acco
 - Service worker updates wait for user confirmation; the in-app notice offers Update, Later, and an expandable iPhone Safari guide
 - Update activation replaces app cache only; it does not intentionally clear localStorage
 - Data remains device/browser-specific; no account or cloud sync exists. Do not delete the Home Screen app or clear Safari website data to troubleshoot updates
+
+<!-- MRX Shift 0.10.0 release candidate -->
