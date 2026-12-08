@@ -134,35 +134,42 @@ $("budgetSaveBtn").onclick=()=>{const b={living:Number($("budgetLiving").value),
 renderMindset();
 
 let savedTheme=s.theme||"midnight";try{savedTheme=localStorage.getItem(THEME_KEY)||savedTheme}catch(e){}applyTheme(savedTheme);sync();
-const MRX_APP_VERSION="0.10.0",MRX_UPDATE_DISMISS_KEY="mrx-update-dismissed-v1";
+const MRX_APP_VERSION="0.10.0",MRX_LAST_ACTIVE_KEY="mrx-last-active-v1";
 function showUpdateNotice(){
- const notice=$("updateNotice");if(!notice||localStorage.getItem(MRX_UPDATE_DISMISS_KEY)===MRX_APP_VERSION)return;
+ const notice=$("updateNotice");if(!notice)return;
  notice.classList.remove("hidden");
 }
 function hideUpdateNotice(){
+ // «Позже» скрывает баннер только до следующего открытия/возврата в приложение.
  $("updateNotice")?.classList.add("hidden");
- try{localStorage.setItem(MRX_UPDATE_DISMISS_KEY,MRX_APP_VERSION)}catch(e){}
 }
 function setupAppUpdates(){
  if(!("serviceWorker"in navigator))return;
- let waitingWorker=null,reloading=false;
- const notice=$("updateNotice"),details=$("updateDetails");
+ let waitingWorker=null,reloading=false,lastVisible=Date.now(),returnRefresh=false;
+ const details=$("updateDetails"),btn=$("updateNow");
  $("updateLater")?.addEventListener("click",hideUpdateNotice);
  $("updateGuideToggle")?.addEventListener("click",()=>{details.classList.toggle("hidden");$("updateGuideToggle").textContent=details.classList.contains("hidden")?"Инструкция":"Скрыть инструкцию"});
- $("updateNow")?.addEventListener("click",()=>{
-  if(waitingWorker){waitingWorker.postMessage({type:"SKIP_WAITING"});$("updateNow").textContent="Обновляем…";$("updateNow").disabled=true}
-  else{window.location.reload()}
- });
+ const activateUpdate=()=>{if(!waitingWorker)return;returnRefresh=true;if(btn){btn.textContent="Обновляем…";btn.disabled=true}waitingWorker.postMessage({type:"SKIP_WAITING"})};
+ btn?.addEventListener("click",()=>{if(waitingWorker)activateUpdate();else{btn.textContent="Проверяем…";btn.disabled=true;navigator.serviceWorker.getRegistration("./").then(reg=>reg?.update()).finally(()=>{btn.disabled=false;btn.textContent="Проверить обновление"})}});
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloading)return;reloading=true;window.location.reload()});
  navigator.serviceWorker.register("./sw.js").then(reg=>{
-  const check=()=>{if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker=reg.waiting;showUpdateNotice()}};
+  const check=()=>{if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker=reg.waiting;showUpdateNotice();return true}return false};
   check();
   reg.addEventListener("updatefound",()=>{
    const installing=reg.installing;if(!installing)return;
-   installing.addEventListener("statechange",()=>{if(installing.state==="installed"&&navigator.serviceWorker.controller){waitingWorker=reg.waiting||installing;showUpdateNotice()}});
+   installing.addEventListener("statechange",()=>{if(installing.state==="installed"&&navigator.serviceWorker.controller){waitingWorker=reg.waiting||installing;showUpdateNotice();if(returnRefresh)activateUpdate()}});
   });
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
-  reg.update().catch(()=>{});
+  const refreshOnReturn=()=>{
+   if(document.visibilityState!=="visible")return;
+   const awayFor=Date.now()-lastVisible;lastVisible=Date.now();
+   if(awayFor>=60*60*1000){
+    reg.update().then(()=>{if(check())activateUpdate();else if(reg.installing){returnRefresh=true;reg.installing.addEventListener("statechange",()=>{if(reg.installing?.state==="installed"&&check())activateUpdate()})}}).catch(()=>{});
+   }else{reg.update().then(check).catch(()=>{});check()}
+  };
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")lastVisible=Date.now();else refreshOnReturn()});
+  window.addEventListener("pageshow",()=>{if(document.visibilityState==="visible"){reg.update().then(check).catch(()=>{});check()}});
+  // При обычном открытии вкладки проверяем SW и показываем баннер, если версия ожидает активации.
+  reg.update().then(check).catch(()=>{});
  }).catch(()=>{});
 }
 setupAppUpdates();
