@@ -1,4 +1,4 @@
-# MRX Shift — MVP 0.3.0
+# MRX Shift — MVP 0.4.0
 
 ## Seed schedule
 2 work / 2 off; first work day 2026-12-04; shift 08:00–20:00. Pay remains unset until entered.
@@ -7,7 +7,7 @@
 - Monthly calendar and configurable repeating cycle, including custom cycle lengths
 - Per-date overrides: work, off, or restore cycle
 - Shift times, cycle anchor date, pay per shift / hourly rate / monthly salary
-- Monthly advance deduction and expected remaining pay
+- Configurable two-date payroll schedule with custom earning periods\n- Upcoming payday forecasts based on scheduled workdays and selected pay model\n- Per-device personal settings (cloud accounts and cross-device sync are not implemented)\n- Monthly advance deduction and expected remaining pay
 - Monthly shift/hour/income estimates
 - Export visible month as an iCalendar (.ics) file
 - Local browser storage
