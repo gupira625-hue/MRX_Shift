@@ -194,7 +194,7 @@ function makeMrxSnapshot(){
 }
 function downloadMrxSnapshot(){
  const snapshot=makeMrxSnapshot(),blob=new Blob([JSON.stringify(snapshot,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="mrx-shift-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+ a.href=url;a.download="mrx-shift-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
  note("Резервная копия подготовлена. Сохрани файл в надёжном месте.");renderLocalProfile();
 }
 function validateMrxSnapshot(snapshot){
