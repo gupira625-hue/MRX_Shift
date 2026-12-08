@@ -203,14 +203,15 @@ function saveLocalBackup(){
 }
 function restoreLocalBackup(){
  const history=getBackupHistory(),index=Number($("backupSelect")?.value||0),snapshot=history[index];
- if(!snapshot||!snapshot.data){note("Эта резервная копия недоступна.");return}
+ if(!snapshot||!snapshot.data||typeof snapshot.data!=="object"||Array.isArray(snapshot.data)){note("Эта резервная копия недоступна.");return}
+ const entries=Object.entries(snapshot.data);
+ if(!entries.length||entries.some(([key,value])=>!key.startsWith("mrx-")||key===MRX_BACKUP_KEY||typeof value!=="string")){note("Копия повреждена. Текущие настройки не изменены.");return}
  if(!confirm("Восстановить настройки из копии от "+new Date(snapshot.savedAt).toLocaleString("ru-RU")+"? Текущие данные сначала будут сохранены отдельной копией."))return;
  if(!backupPersonalData(true)){note("Не удалось сохранить текущие данные. Восстановление отменено.");return}
  try{
   const keep=new Set(Object.keys(snapshot.data));
   for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith("mrx-")&&key!==MRX_BACKUP_KEY&&!keep.has(key))localStorage.removeItem(key)}
-  for(const [key,value] of Object.entries(snapshot.data)){
-   if(!key.startsWith("mrx-")||key===MRX_BACKUP_KEY||typeof value!=="string")throw new Error("Некорректная копия");
+  for(const [key,value] of entries){
    localStorage.setItem(key,value);
   }
   note("Настройки восстановлены. Приложение перезапустится.");setTimeout(()=>window.location.reload(),350);
