@@ -1,25 +1,20 @@
-# MRX Shift — MVP 0.1.0
+# MRX Shift — MVP 0.2.0
 
-Mobile-first PWA for shift scheduling. Seed schedule: 2/2, first work days 4–5 Dec 2026, 08:00–20:00. Pay is intentionally unset.
+## Seed schedule
+2 work / 2 off; first work day 2026-12-04; shift 08:00–20:00. Pay remains unset until entered.
 
-## Run locally
-Serve this folder over HTTPS or localhost (service workers require a secure context). For example: `python -m http.server 8000`, then open `http://localhost:8000`.
-
-## Add to iPhone
-Deploy the folder to an HTTPS host. Open the URL in Safari → Share → Add to Home Screen.
-
-## Current scope
-- Monthly calendar and 2/2 cycle calculation
-- Editable cycle, shift times and pay-per-shift
-- Estimated monthly hours and gross income
+## Features
+- Monthly calendar and configurable repeating cycle, including custom cycle lengths
+- Per-date overrides: work, off, or restore cycle
+- Shift times, cycle anchor date, pay-per-shift
+- Monthly shift/hour/income estimates
+- Export visible month as an iCalendar (.ics) file
 - Local browser storage
-- Basic Russian command parser with explicit apply confirmation
-- Speech input when supported by the browser
-- PWA manifest and offline shell
+- Basic Russian command parsing and browser speech recognition where supported
+- PWA offline shell with versioned cache
 
-## Not yet implemented
-- A real LLM-backed AI agent; current command parser is deterministic and local
-- User accounts, cloud sync, payments/subscriptions, push notifications
-- Secure backend/API proxy and production-grade data protection
+## Deploy
+Enable GitHub Pages from branch main, folder /(root). Open the Pages URL in Safari and use Share → Add to Home Screen.
 
-Never put model API keys in client-side code. AI calls must go through an authenticated backend.
+## Limitations
+The agent is currently a deterministic local command parser, not an LLM. No accounts, cloud sync, server-side AI, subscriptions, or push notifications are implemented. Never expose an AI provider key in frontend code; connect an authenticated backend.
