@@ -27,7 +27,7 @@ assert.match(js, /function saveLocalBackup/);
 assert.match(js, /function restoreLocalBackup/);
 assert.ok(!html.includes("Скачать резервную копию") && !js.includes("downloadMrxSnapshot"), "File download backup UI must stay removed");
 assert.match(js, /backupPersonalData\(\)/);
-assert.match(sw, /mrx-shift-v18/);
+assert.match(sw, /mrx-shift-v19/);
 assert.ok(css.includes(".profile-panel") && css.includes(".finance-panel"), "Profile/finance styles missing");
 
 console.log("MRX Shift smoke checks passed:", ids.length, "unique HTML ids,", refs.length, "DOM references.");
