@@ -110,3 +110,5 @@ html[data-theme="pearl"] .day.leave-vacation{background:#e2f4e9;color:#28744d;bo
 .document-row,.version-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--stroke)}
 .document-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}.document-row b,.version-row b{font-size:12px}.document-row small{font-size:10px;line-height:1.4;color:var(--muted)}.document-row button{white-space:nowrap;padding:9px 12px;font-size:11px}
 @media(max-width:420px){.main-tabs button{font-size:11px;gap:4px}.main-tabs button span{font-size:10px}.profile-panel{padding:13px}}
+
+.document-row a{font-size:11px;color:var(--accent);white-space:nowrap;text-decoration:none;font-weight:700}
