@@ -23,8 +23,9 @@ for (const path of [
 assert.match(html, /app\.js\?v=1\.0\.0/);
 assert.match(html, /styles\.css\?v=1\.0\.0/);
 assert.match(js, /MRX_APP_VERSION="1\.0\.0"/);
-assert.match(js, /function validateMrxSnapshot/);
-assert.match(js, /function importMrxSnapshot/);
+assert.match(js, /function saveLocalBackup/);
+assert.match(js, /function restoreLocalBackup/);
+assert.ok(!html.includes("Скачать резервную копию") && !js.includes("downloadMrxSnapshot"), "File download backup UI must stay removed");
 assert.match(js, /backupPersonalData\(\)/);
 assert.match(sw, /mrx-shift-v18/);
 assert.ok(css.includes(".profile-panel") && css.includes(".finance-panel"), "Profile/finance styles missing");
