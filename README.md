@@ -1,4 +1,4 @@
-# MRX Shift — MVP 0.9.0
+# MRX Shift — MVP 0.10.0
 
 ## Seed schedule
 2 work / 2 off; first work day 2026-12-04; shift 08:00–20:00. Pay remains unset until entered.
@@ -64,4 +64,11 @@ The agent is currently a deterministic local command parser, not an LLM. No acco
 - Update activation replaces app cache only; it does not intentionally clear localStorage
 - Data remains device/browser-specific; no account or cloud sync exists. Do not delete the Home Screen app or clear Safari website data to troubleshoot updates
 
-<!-- MRX Shift 0.10.0 release candidate -->
+
+## 0.10.0 — Voice, local time and shift completion
+- Compact mobile shift-transfer control; date field and action button no longer overlap
+- Short fixed-height command input
+- Speech recognition lifecycle, listening state and 12-second timeout; unsupported browsers fall back to iPhone keyboard dictation
+- Command parser accepts spoken time phrases and 5,666-ruble shift pay
+- Schedule status uses device local time and distinguishes active from completed shifts
+- Fresh-install defaults: 2/2, 08:00–22:00, 5,666 ₽ per shift
