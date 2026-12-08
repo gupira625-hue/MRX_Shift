@@ -1,4 +1,4 @@
-# MRX Shift — MVP 0.8.1
+# MRX Shift — MVP 0.8.2
 
 ## Seed schedule
 2 work / 2 off; first work day 2026-12-04; shift 08:00–20:00. Pay remains unset until entered.
@@ -49,3 +49,9 @@ The agent is currently a deterministic local command parser, not an LLM. No acco
 - Each debt can be tracked as a fixed monthly payment or as a payment with an annual interest rate
 - Interest-rate field is shown only for the percentage mode; legacy debt entries remain readable
 - This is manual tracking only: the app does not calculate amortization, accrued interest, or a bank repayment schedule
+
+
+## 0.8.2 — Variable side-job income
+- Dedicated side-job income entry: source, actual amount received, date, and optional note
+- Side-job payouts are stored as individual income transactions and included in income and budget totals
+- Earnings are summarized by source and payout count; no fixed wage or estimated payout is assumed
