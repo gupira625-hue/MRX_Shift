@@ -45,3 +45,24 @@ html[data-theme="pearl"] .agent-result{background:#e7f5ef;color:#174b3a}
 html[data-theme="pearl"] .finance-summary b,html[data-theme="pearl"] .payout-card strong{color:#147b5b}
 html[data-theme="pearl"] .edit-mark{background:#a87522}
 @media(max-width:380px){.theme-control select{max-width:112px}.avatar{width:38px;height:38px}}
+
+/* 0.6.2: complete live theme surfaces */
+html[data-theme="obsidian"] body,html[data-theme="obsidian"] .day-editor{color:#f7f1e5}
+html[data-theme="obsidian"] .day{background:#171717;color:#d4c9b5}
+html[data-theme="obsidian"] .day.work{background:#302719;color:#e5c783}
+html[data-theme="obsidian"] .month-nav button,html[data-theme="obsidian"] .mic,html[data-theme="obsidian"] .secondary,html[data-theme="obsidian"] .edit-actions button{background:#242018;color:#f7f1e5;border-color:#51432b}
+html[data-theme="obsidian"] textarea,html[data-theme="obsidian"] input,html[data-theme="obsidian"] select{background:#101010;color:#f7f1e5;border-color:#51432b}
+html[data-theme="obsidian"] .tag{background:#2a2419;color:#e5c783;border-color:#66502c}
+html[data-theme="pearl"] body,html[data-theme="pearl"] .day-editor{color:#172033}
+html[data-theme="pearl"] .eyebrow,html[data-theme="pearl"] .muted,html[data-theme="pearl"] .hint,html[data-theme="pearl"] small,html[data-theme="pearl"] .legend,html[data-theme="pearl"] .settings label{color:#748096}
+html[data-theme="pearl"] .day{background:#edf1f7;color:#526078}
+html[data-theme="pearl"] .day.work{background:#e2f4ed;color:#147b5b}
+html[data-theme="pearl"] .month-nav,html[data-theme="pearl"] .section-title h2{color:#172033}
+html[data-theme="pearl"] .month-nav button,html[data-theme="pearl"] .mic,html[data-theme="pearl"] .secondary,html[data-theme="pearl"] .edit-actions button{background:#edf1f7;color:#26344e;border-color:#dce3ee}
+html[data-theme="pearl"] textarea,html[data-theme="pearl"] input,html[data-theme="pearl"] select{background:#f7f9fc;color:#172033;border-color:#dce3ee}
+html[data-theme="pearl"] .tag{background:#e9edff;color:#4269d8;border-color:#cdd7fa}
+html[data-theme="pearl"] .agent-result{background:#e7f5ef;color:#174b3a}
+html[data-theme="pearl"] .shift-type-item button{background:#edf1f7;color:#172033}
+html[data-theme="pearl"] .payout-row{background:#f7f9fc}
+html[data-theme="pearl"] .finance-summary{background:#edf1f7}
+html[data-theme="pearl"] .payout-card{background:#e7f5ef}
