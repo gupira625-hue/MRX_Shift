@@ -1,14 +1,15 @@
 const $=id=>document.getElementById(id),KEY="mrx-shift-v2",THEME_KEY="mrx-shift-theme-v1";
 const MRX_BACKUP_KEY="mrx-update-backups-v1";
-function backupPersonalData(){
+function backupPersonalData(force=false){
  try{
   const snapshot={savedAt:new Date().toISOString(),data:{}};
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("mrx-")&&k!==MRX_BACKUP_KEY)snapshot.data[k]=localStorage.getItem(k)}
-  if(!Object.keys(snapshot.data).length)return;
+  if(!Object.keys(snapshot.data).length)return false;
   const history=JSON.parse(localStorage.getItem(MRX_BACKUP_KEY)||"[]");
-  if(history[0]?.savedAt===snapshot.savedAt)return;
-  history.unshift(snapshot);localStorage.setItem(MRX_BACKUP_KEY,JSON.stringify(history.slice(0,3)));
- }catch(e){console.warn("MRX Shift: резервная копия настроек не создана",e)}
+  if(!force&&history[0]?.savedAt&&Date.now()-new Date(history[0].savedAt).getTime()<60*60*1000)return false;
+  history.unshift(snapshot);localStorage.setItem(MRX_BACKUP_KEY,JSON.stringify(history.slice(0,5)));
+  return true;
+ }catch(e){console.warn("MRX Shift: резервная копия настроек не создана",e);return false}
 }
 backupPersonalData();
 
@@ -174,49 +175,49 @@ function setupAppUpdates(){
 }
 setupAppUpdates();
 
-/* MRX Shift 1.0 foundation: local profile, validated backup export/import */
+/* MRX Shift 1.0 foundation: local profile and one-tap on-device backups */
 const MRX_PROFILE_KEY="mrx-profile-v1";
 function getLocalProfile(){try{return JSON.parse(localStorage.getItem(MRX_PROFILE_KEY)||"{}")}catch(e){return {}}}
+function getBackupHistory(){try{const h=JSON.parse(localStorage.getItem(MRX_BACKUP_KEY)||"[]");return Array.isArray(h)?h.filter(x=>x&&x.data&&typeof x.data==="object"):[]}catch(e){return []}}
 function renderLocalProfile(){
  const p=getLocalProfile(),name=$("profileName"),tz=$("profileTimezone"),heading=$("profileHeading");
  if(name&&document.activeElement!==name)name.value=p.name||"";
  if(tz)tz.value=deviceTimeZone();
  if(heading)heading.textContent=p.name?String(p.name):"Мой профиль";
- const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("mrx-")&&k!==MRX_BACKUP_KEY)keys.push(k)}
- let last="Резервная копия создаётся автоматически при запуске.";
- try{const h=JSON.parse(localStorage.getItem(MRX_BACKUP_KEY)||"[]");if(h[0]?.savedAt)last="Последняя локальная копия: "+new Date(h[0].savedAt).toLocaleString("ru-RU")+" · "+h.length+" из 3";}
- catch(e){}
- const meta=$("backupMeta");if(meta)meta.textContent=keys.length+" разделов данных обнаружено · "+last;
+ const history=getBackupHistory(),meta=$("backupMeta"),select=$("backupSelect"),restore=$("restoreBackup");
+ if(meta)meta.textContent=history.length
+  ?"Последняя копия: "+new Date(history[0].savedAt).toLocaleString("ru-RU")+" · сохранено копий: "+history.length
+  :"Копий пока нет. Приложение будет сохранять их автоматически.";
+ if(select){
+  const previous=select.value;
+  select.innerHTML="";
+  history.forEach((item,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index===0?"Последняя копия · ":"Предыдущая копия · ")+new Date(item.savedAt).toLocaleString("ru-RU");select.append(option)});
+  if(previous&&Number(previous)<history.length)select.value=previous;
+  select.disabled=!history.length;
+ }
+ if(restore)restore.disabled=!history.length;
 }
-function makeMrxSnapshot(){
- const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("mrx-")&&k!==MRX_BACKUP_KEY)data[k]=localStorage.getItem(k)}
- return {format:"MRX_SHIFT_BACKUP",schemaVersion:1,appVersion:"1.0-foundation",createdAt:new Date().toISOString(),data};
+function saveLocalBackup(){
+ if(!backupPersonalData(true)){note("Не удалось создать копию. Проверь свободное место на устройстве.");return}
+ renderLocalProfile();note("Резервная копия сохранена на этом устройстве.");
 }
-function downloadMrxSnapshot(){
- const snapshot=makeMrxSnapshot(),blob=new Blob([JSON.stringify(snapshot,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="mrx-shift-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
- note("Резервная копия подготовлена. Сохрани файл в надёжном месте.");renderLocalProfile();
-}
-function validateMrxSnapshot(snapshot){
- if(!snapshot||snapshot.format!=="MRX_SHIFT_BACKUP"||snapshot.schemaVersion!==1||!snapshot.data||typeof snapshot.data!=="object"||Array.isArray(snapshot.data))throw new Error("Это не резервная копия MRX Shift подходящего формата.");
- const entries=Object.entries(snapshot.data);if(!entries.length||entries.length>100)throw new Error("В файле нет данных или слишком много записей.");
- for(const [key,value] of entries){if(!key.startsWith("mrx-")||key===MRX_BACKUP_KEY||typeof value!=="string")throw new Error("Файл содержит недопустимые данные.");if(value.length>2_000_000)throw new Error("Одна из записей слишком большая.");if(["mrx-shift-v2","mrx-finance-v1","mrx-profile-v1"].includes(key)){try{JSON.parse(value)}catch(e){throw new Error("Не удалось проверить целостность раздела "+key+".")}}}
- return entries;
-}
-async function importMrxSnapshot(file){
- if(!file) return;
- if(file.size>5_000_000){note("Файл больше 5 МБ. Импорт остановлен.");return}
+function restoreLocalBackup(){
+ const history=getBackupHistory(),index=Number($("backupSelect")?.value||0),snapshot=history[index];
+ if(!snapshot||!snapshot.data){note("Эта резервная копия недоступна.");return}
+ if(!confirm("Восстановить настройки из копии от "+new Date(snapshot.savedAt).toLocaleString("ru-RU")+"? Текущие данные сначала будут сохранены отдельной копией."))return;
+ if(!backupPersonalData(true)){note("Не удалось сохранить текущие данные. Восстановление отменено.");return}
  try{
-  const snapshot=JSON.parse(await file.text()),entries=validateMrxSnapshot(snapshot);
-  if(!confirm("Будет импортировано "+entries.length+" разделов MRX Shift. Совпадающие разделы заменятся данными из файла. Перед импортом текущие данные будут сохранены в локальную резервную копию. Продолжить?"))return;
-  backupPersonalData();
-  for(const [key,value] of entries)localStorage.setItem(key,value);
-  note("Данные восстановлены. Приложение перезапустится.");setTimeout(()=>window.location.reload(),350);
- }catch(e){note(e.message||"Не удалось прочитать резервную копию.")}
+  const keep=new Set(Object.keys(snapshot.data));
+  for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith("mrx-")&&key!==MRX_BACKUP_KEY&&!keep.has(key))localStorage.removeItem(key)}
+  for(const [key,value] of Object.entries(snapshot.data)){
+   if(!key.startsWith("mrx-")||key===MRX_BACKUP_KEY||typeof value!=="string")throw new Error("Некорректная копия");
+   localStorage.setItem(key,value);
+  }
+  note("Настройки восстановлены. Приложение перезапустится.");setTimeout(()=>window.location.reload(),350);
+ }catch(e){note("Не удалось восстановить копию. Текущая резервная копия сохранена.");}
 }
 $("profileSave")?.addEventListener("click",()=>{const name=$("profileName").value.trim();if(name.length>60){note("Имя слишком длинное.");return}localStorage.setItem(MRX_PROFILE_KEY,JSON.stringify({name,timezone:deviceTimeZone(),updatedAt:new Date().toISOString()}));renderLocalProfile();note("Профиль сохранён на этом устройстве.")});
-$("exportBackup")?.addEventListener("click",downloadMrxSnapshot);
-$("importBackup")?.addEventListener("click",()=>$("backupFile").click());
-$("backupFile")?.addEventListener("change",event=>{const file=event.target.files?.[0];importMrxSnapshot(file);event.target.value=""});
+$("saveBackup")?.addEventListener("click",saveLocalBackup);
+$("restoreBackup")?.addEventListener("click",restoreLocalBackup);
 $("openUserGuide")?.addEventListener("click",()=>window.open("docs/USER_GUIDE_DRAFT.md","_blank","noopener"));
 renderLocalProfile();
