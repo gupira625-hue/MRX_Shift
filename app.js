@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),KEY="mrx-shift-v2";
 const base={cycle:"2/2",start:"08:00",end:"20:00",pay:"",anchor:"2026-12-04",workDays:2,offDays:2,overrides:{}};
-function load(){try{return {...base,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return {...base}}}
+function load(){try{const current=localStorage.getItem(KEY);const legacy=localStorage.getItem("mrx-shift-v1");const parsed=JSON.parse(current||legacy||"{}");const merged={...base,...parsed,overrides:parsed.overrides||{}};if(!current&&legacy)localStorage.setItem(KEY,JSON.stringify(merged));return merged}catch(e){return {...base,overrides:{}}}}
 let s=load(),view=new Date();view.setDate(1);let selected=null;
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const date=k=>{const a=k.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
