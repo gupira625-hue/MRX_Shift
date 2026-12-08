@@ -72,3 +72,11 @@ The agent is currently a deterministic local command parser, not an LLM. No acco
 - Command parser accepts spoken time phrases and 5,666-ruble shift pay
 - Schedule status uses device local time and distinguishes active from completed shifts
 - Fresh-install defaults: 2/2, 08:00–22:00, 5,666 ₽ per shift
+
+
+## 1.0 Foundation — profile and portability
+- Local profile preview with display name and device timezone; no account registration is claimed.
+- Versioned JSON backup export for MRX-prefixed local data, including schedule, finance and profile.
+- Validated backup import with size/schema checks, explicit confirmation and a pre-import local safety snapshot.
+- In-app profile center explains local-only status and links to the user guide.
+- Legal and privacy documents remain drafts until operator details and legal review are complete; no consent or payment flow is enabled.

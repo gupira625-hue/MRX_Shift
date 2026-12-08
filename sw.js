@@ -1,5 +1,5 @@
-const CACHE="mrx-shift-v17";
-const FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="mrx-shift-v18";
+const FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg","./docs/USER_GUIDE_DRAFT.md","./docs/TERMS_OF_SERVICE_DRAFT.md","./docs/PRIVACY_POLICY_DRAFT.md","./docs/REFUND_POLICY_DRAFT.md"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES)})()));
 self.addEventListener("message",event=>{if(event.data&&event.data.type==="SKIP_WAITING")self.skipWaiting()});
 self.addEventListener("activate",event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name!==CACHE)await caches.delete(name);await self.clients.claim()})()));
