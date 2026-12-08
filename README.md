@@ -1,4 +1,4 @@
-# MRX Shift — MVP 0.6.1
+# MRX Shift — MVP 0.7.0
 
 ## Seed schedule
 2 work / 2 off; first work day 2026-12-04; shift 08:00–20:00. Pay remains unset until entered.
@@ -26,3 +26,13 @@ Enable GitHub Pages from branch main, folder /(root). Open the Pages URL in Safa
 
 ## Limitations
 The agent is currently a deterministic local command parser, not an LLM. No accounts, cloud sync, server-side AI, subscriptions, or push notifications are implemented. Never expose an AI provider key in frontend code; connect an authenticated backend.
+
+
+## 0.7.0
+- Subtle motion and reduced-motion accessibility support
+- Saved schedule templates (cycle, shift times, anchor and pay settings)
+- Six-month income chart and monthly hours/income summary
+- Countdown to next scheduled shift and next payday
+- Vacation and sick-leave date statuses
+- Shift transfer between dates with a mobile-friendly date control; calendar cells also support desktop drag-and-drop
+- PWA countdown/statistics surface; a true iOS Home Screen widget requires a native WidgetKit companion and is not included in this web release
