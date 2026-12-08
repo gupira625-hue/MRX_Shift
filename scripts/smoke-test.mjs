@@ -18,7 +18,7 @@ for (const path of [
   "manifest.webmanifest", "icon.svg", "docs/USER_GUIDE_DRAFT.md",
   "docs/TERMS_OF_SERVICE_DRAFT.md", "docs/PRIVACY_POLICY_DRAFT.md",
   "docs/REFUND_POLICY_DRAFT.md"
-]) assert.ok(existsSync(path), \`Missing referenced asset: \${path}\`);
+]) assert.ok(existsSync(path), "Missing referenced asset: " + path);
 
 assert.match(html, /app\.js\?v=1\.0\.0/);
 assert.match(html, /styles\.css\?v=1\.0\.0/);
