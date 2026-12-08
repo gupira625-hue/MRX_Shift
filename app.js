@@ -134,7 +134,7 @@ $("budgetSaveBtn").onclick=()=>{const b={living:Number($("budgetLiving").value),
 renderMindset();
 
 let savedTheme=s.theme||"midnight";try{savedTheme=localStorage.getItem(THEME_KEY)||savedTheme}catch(e){}applyTheme(savedTheme);sync();
-const MRX_APP_VERSION="0.10.0",MRX_LAST_ACTIVE_KEY="mrx-last-active-v1";
+const MRX_APP_VERSION="1.0.0",MRX_LAST_ACTIVE_KEY="mrx-last-active-v1";
 function showUpdateNotice(){
  const notice=$("updateNotice");if(!notice)return;
  notice.classList.remove("hidden");
