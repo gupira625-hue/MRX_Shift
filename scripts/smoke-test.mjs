@@ -27,6 +27,6 @@ assert.match(js, /function validateMrxSnapshot/);
 assert.match(js, /function importMrxSnapshot/);
 assert.match(js, /backupPersonalData\(\)/);
 assert.match(sw, /mrx-shift-v18/);
-assert.ok(css.includes(".profile-view") && css.includes(".finance-view"), "Profile/finance styles missing");
+assert.ok(css.includes(".profile-panel") && css.includes(".finance-panel"), "Profile/finance styles missing");
 
 console.log("MRX Shift smoke checks passed:", ids.length, "unique HTML ids,", refs.length, "DOM references.");
