@@ -1,4 +1,4 @@
-# MRX Shift — MVP 0.8.2
+# MRX Shift — MVP 0.9.0
 
 ## Seed schedule
 2 work / 2 off; first work day 2026-12-04; shift 08:00–20:00. Pay remains unset until entered.
@@ -55,3 +55,11 @@ The agent is currently a deterministic local command parser, not an LLM. No acco
 - Dedicated side-job income entry: source, actual amount received, date, and optional note
 - Side-job payouts are stored as individual income transactions and included in income and budget totals
 - Earnings are summarized by source and payout count; no fixed wage or estimated payout is assumed
+
+
+## 0.9.0 — Safe updates and personal data protection
+- Personal schedule, preferences and finance remain in origin-scoped localStorage and are not cleared by service-worker cache updates
+- A rolling set of up to three local snapshots backs up MRX-prefixed localStorage data on app startup
+- Service worker updates wait for user confirmation; the in-app notice offers Update, Later, and an expandable iPhone Safari guide
+- Update activation replaces app cache only; it does not intentionally clear localStorage
+- Data remains device/browser-specific; no account or cloud sync exists. Do not delete the Home Screen app or clear Safari website data to troubleshoot updates
