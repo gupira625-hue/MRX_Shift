@@ -1,4 +1,4 @@
-# MRX Shift — MVP 0.7.0
+# MRX Shift — MVP 0.8.0
 
 ## Seed schedule
 2 work / 2 off; first work day 2026-12-04; shift 08:00–20:00. Pay remains unset until entered.
@@ -36,3 +36,10 @@ The agent is currently a deterministic local command parser, not an LLM. No acco
 - Vacation and sick-leave date statuses
 - Shift transfer between dates with a mobile-friendly date control; calendar cells also support desktop drag-and-drop
 - PWA countdown/statistics surface; a true iOS Home Screen widget requires a native WidgetKit companion and is not included in this web release
+
+
+## 0.8.0 — Mindset & Finance
+- MRX MINDSET daily curated motivational library, locally rotated; no AI connected
+- MRX FINANCE manual income/expense tracking, debt balances and percentage budget allocation
+- Finance data stored separately in local device storage; no bank connections or cloud sync
+- No automatic bank connections, credit APR calculations, payment prioritization, AI financial advice, or subscription enforcement
