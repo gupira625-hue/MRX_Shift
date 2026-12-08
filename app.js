@@ -1,4 +1,17 @@
 const $=id=>document.getElementById(id),KEY="mrx-shift-v2",THEME_KEY="mrx-shift-theme-v1";
+const MRX_BACKUP_KEY="mrx-update-backups-v1";
+function backupPersonalData(){
+ try{
+  const snapshot={savedAt:new Date().toISOString(),data:{}};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("mrx-")&&k!==MRX_BACKUP_KEY)snapshot.data[k]=localStorage.getItem(k)}
+  if(!Object.keys(snapshot.data).length)return;
+  const history=JSON.parse(localStorage.getItem(MRX_BACKUP_KEY)||"[]");
+  if(history[0]?.savedAt===snapshot.savedAt)return;
+  history.unshift(snapshot);localStorage.setItem(MRX_BACKUP_KEY,JSON.stringify(history.slice(0,3)));
+ }catch(e){console.warn("MRX Shift: резервная копия настроек не создана",e)}
+}
+backupPersonalData();
+
 const base={theme:"midnight",cycle:"2/2",start:"08:00",end:"20:00",pay:"",payMode:"shift",hourlyRate:"",monthlySalary:"",advance:"",payouts:[{day:20,start:1,end:15},{day:5,start:16,end:31}],anchor:"2026-12-04",workDays:2,offDays:2,overrides:{},assignments:{},timeOff:{},templates:[],shiftTypes:[{id:"day",name:"Дневная",start:"08:00",end:"20:00",color:"#38D99A",rate:""},{id:"night",name:"Ночная",start:"20:00",end:"08:00",color:"#788DFF",rate:""},{id:"24h",name:"Суточная",start:"08:00",end:"08:00",color:"#E7A64B",rate:""}]};
 function load(){try{const current=localStorage.getItem(KEY);const legacy=localStorage.getItem("mrx-shift-v1");const parsed=JSON.parse(current||legacy||"{}");const merged={...base,...parsed,payouts:Array.isArray(parsed.payouts)?parsed.payouts:base.payouts,overrides:parsed.overrides||{},assignments:parsed.assignments||{},timeOff:parsed.timeOff||{},templates:Array.isArray(parsed.templates)?parsed.templates:[],shiftTypes:Array.isArray(parsed.shiftTypes)&&parsed.shiftTypes.length?parsed.shiftTypes:base.shiftTypes};if(!current&&legacy)localStorage.setItem(KEY,JSON.stringify(merged));return merged}catch(e){return {...base,overrides:{}}}}
 let s=load(),view=new Date();view.setDate(1);let selected=null;
@@ -97,4 +110,35 @@ $("budgetSaveBtn").onclick=()=>{const b={living:Number($("budgetLiving").value),
 renderMindset();
 
 let savedTheme=s.theme||"midnight";try{savedTheme=localStorage.getItem(THEME_KEY)||savedTheme}catch(e){}applyTheme(savedTheme);sync();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+const MRX_APP_VERSION="0.9.0",MRX_UPDATE_DISMISS_KEY="mrx-update-dismissed-v1";
+function showUpdateNotice(){
+ const notice=$("updateNotice");if(!notice||localStorage.getItem(MRX_UPDATE_DISMISS_KEY)===MRX_APP_VERSION)return;
+ notice.classList.remove("hidden");
+}
+function hideUpdateNotice(){
+ $("updateNotice")?.classList.add("hidden");
+ try{localStorage.setItem(MRX_UPDATE_DISMISS_KEY,MRX_APP_VERSION)}catch(e){}
+}
+function setupAppUpdates(){
+ if(!("serviceWorker"in navigator))return;
+ let waitingWorker=null,reloading=false;
+ const notice=$("updateNotice"),details=$("updateDetails");
+ $("updateLater")?.addEventListener("click",hideUpdateNotice);
+ $("updateGuideToggle")?.addEventListener("click",()=>{details.classList.toggle("hidden");$("updateGuideToggle").textContent=details.classList.contains("hidden")?"Инструкция":"Скрыть инструкцию"});
+ $("updateNow")?.addEventListener("click",()=>{
+  if(waitingWorker){waitingWorker.postMessage({type:"SKIP_WAITING"});$("updateNow").textContent="Обновляем…";$("updateNow").disabled=true}
+  else{window.location.reload()}
+ });
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloading)return;reloading=true;window.location.reload()});
+ navigator.serviceWorker.register("./sw.js").then(reg=>{
+  const check=()=>{if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker=reg.waiting;showUpdateNotice()}};
+  check();
+  reg.addEventListener("updatefound",()=>{
+   const installing=reg.installing;if(!installing)return;
+   installing.addEventListener("statechange",()=>{if(installing.state==="installed"&&navigator.serviceWorker.controller){waitingWorker=reg.waiting||installing;showUpdateNotice()}});
+  });
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+  reg.update().catch(()=>{});
+ }).catch(()=>{});
+}
+setupAppUpdates();
