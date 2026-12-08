@@ -121,7 +121,7 @@ function renderSideJobs(){
  entries.forEach(([name,data])=>{const row=document.createElement("div");row.className="finance-entry";const label=document.createElement("div"),title=document.createElement("b"),meta=document.createElement("small"),amount=document.createElement("strong");title.textContent=name;meta.textContent=data.count+" выплат · последняя: "+data.last;amount.textContent=money(data.total);label.append(title,meta);row.append(label,amount);box.append(row)})
 }
 function renderBudget(available){const b=finance.budget||financeBase.budget,total=Number(b.living)+Number(b.debt)+Number(b.save);$("budgetResult").textContent=total===100?"Из остатка: жизнь "+money(available*b.living/100)+" · долги "+money(available*b.debt/100)+" · накопления "+money(available*b.save/100):"Сумма долей "+total+"%. Нужно ровно 100%."}
-function setTab(tab){const financeOn=tab==="finance";document.querySelectorAll(".app > .hero,.app > .section:not(.finance-view)").forEach(el=>el.classList.toggle("tab-hidden",financeOn));$("financeView").classList.toggle("hidden",!financeOn);document.querySelectorAll(".main-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(financeOn)renderFinance();window.scrollTo({top:0,behavior:"smooth"})}
+function setTab(tab){const financeOn=tab==="finance",profileOn=tab==="profile";document.querySelectorAll(".app > .hero,.app > .section:not(.finance-view):not(.profile-view)").forEach(el=>el.classList.toggle("tab-hidden",financeOn||profileOn));$("financeView").classList.toggle("hidden",!financeOn);$("profileView").classList.toggle("hidden",!profileOn);document.querySelectorAll(".main-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(financeOn)renderFinance();if(profileOn)renderLocalProfile();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".main-tabs button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 $("newMindset").onclick=()=>{const item=mindsetLines[Math.floor(Math.random()*mindsetLines.length)];$("mindsetQuote").textContent=item.quote;$("mindsetMode").textContent=item.mode;$("mindsetDay").textContent="ТВОЙ ФОКУС · "+item.focus};
 $("financeDate").value=new Date().toISOString().slice(0,10);
@@ -173,3 +173,50 @@ function setupAppUpdates(){
  }).catch(()=>{});
 }
 setupAppUpdates();
+
+/* MRX Shift 1.0 foundation: local profile, validated backup export/import */
+const MRX_PROFILE_KEY="mrx-profile-v1";
+function getLocalProfile(){try{return JSON.parse(localStorage.getItem(MRX_PROFILE_KEY)||"{}")}catch(e){return {}}}
+function renderLocalProfile(){
+ const p=getLocalProfile(),name=$("profileName"),tz=$("profileTimezone"),heading=$("profileHeading");
+ if(name&&document.activeElement!==name)name.value=p.name||"";
+ if(tz)tz.value=deviceTimeZone();
+ if(heading)heading.textContent=p.name?String(p.name):"Мой профиль";
+ const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("mrx-")&&k!==MRX_BACKUP_KEY)keys.push(k)}
+ let last="Резервная копия создаётся автоматически при запуске.";
+ try{const h=JSON.parse(localStorage.getItem(MRX_BACKUP_KEY)||"[]");if(h[0]?.savedAt)last="Последняя локальная копия: "+new Date(h[0].savedAt).toLocaleString("ru-RU")+" · "+h.length+" из 3";}
+ catch(e){}
+ const meta=$("backupMeta");if(meta)meta.textContent=keys.length+" разделов данных обнаружено · "+last;
+}
+function makeMrxSnapshot(){
+ const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("mrx-")&&k!==MRX_BACKUP_KEY)data[k]=localStorage.getItem(k)}
+ return {format:"MRX_SHIFT_BACKUP",schemaVersion:1,appVersion:"1.0-foundation",createdAt:new Date().toISOString(),data};
+}
+function downloadMrxSnapshot(){
+ const snapshot=makeMrxSnapshot(),blob=new Blob([JSON.stringify(snapshot,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="mrx-shift-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+ note("Резервная копия подготовлена. Сохрани файл в надёжном месте.");renderLocalProfile();
+}
+function validateMrxSnapshot(snapshot){
+ if(!snapshot||snapshot.format!=="MRX_SHIFT_BACKUP"||snapshot.schemaVersion!==1||!snapshot.data||typeof snapshot.data!=="object"||Array.isArray(snapshot.data))throw new Error("Это не резервная копия MRX Shift подходящего формата.");
+ const entries=Object.entries(snapshot.data);if(!entries.length||entries.length>100)throw new Error("В файле нет данных или слишком много записей.");
+ for(const [key,value] of entries){if(!key.startsWith("mrx-")||key===MRX_BACKUP_KEY||typeof value!=="string")throw new Error("Файл содержит недопустимые данные.");if(value.length>2_000_000)throw new Error("Одна из записей слишком большая.");if(["mrx-shift-v2","mrx-finance-v1","mrx-profile-v1"].includes(key)){try{JSON.parse(value)}catch(e){throw new Error("Не удалось проверить целостность раздела "+key+".")}}}
+ return entries;
+}
+async function importMrxSnapshot(file){
+ if(!file) return;
+ if(file.size>5_000_000){note("Файл больше 5 МБ. Импорт остановлен.");return}
+ try{
+  const snapshot=JSON.parse(await file.text()),entries=validateMrxSnapshot(snapshot);
+  if(!confirm("Будет импортировано "+entries.length+" разделов MRX Shift. Совпадающие разделы заменятся данными из файла. Перед импортом текущие данные будут сохранены в локальную резервную копию. Продолжить?"))return;
+  backupPersonalData();
+  for(const [key,value] of entries)localStorage.setItem(key,value);
+  note("Данные восстановлены. Приложение перезапустится.");setTimeout(()=>window.location.reload(),350);
+ }catch(e){note(e.message||"Не удалось прочитать резервную копию.")}
+}
+$("profileSave")?.addEventListener("click",()=>{const name=$("profileName").value.trim();if(name.length>60){note("Имя слишком длинное.");return}localStorage.setItem(MRX_PROFILE_KEY,JSON.stringify({name,timezone:deviceTimeZone(),updatedAt:new Date().toISOString()}));renderLocalProfile();note("Профиль сохранён на этом устройстве.")});
+$("exportBackup")?.addEventListener("click",downloadMrxSnapshot);
+$("importBackup")?.addEventListener("click",()=>$("backupFile").click());
+$("backupFile")?.addEventListener("change",event=>{const file=event.target.files?.[0];importMrxSnapshot(file);event.target.value=""});
+$("openUserGuide")?.addEventListener("click",()=>window.open("docs/USER_GUIDE_DRAFT.md","_blank","noopener"));
+renderLocalProfile();
