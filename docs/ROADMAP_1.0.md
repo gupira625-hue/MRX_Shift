@@ -10,9 +10,13 @@
 ## Phase 1 — Account UX and data contract
 - Add Profile screen in disabled/preview state.
 - Define local profile settings and stable IDs for workplaces, shift types and assignments.
-- Add exportable versioned data snapshot and validation.
-- Add migration preview and explicit confirmation.
-- No production login or payment UI until backend is ready.
+- [x] Add Profile screen in local preview state (display name and device timezone).
+- [x] Add exportable versioned JSON snapshot and schema/size validation.
+- [x] Add explicit import confirmation and pre-import safety snapshot.
+- [x] Add user guide entry point and document center with draft/legal status clearly shown.
+- [ ] Add a true account migration preview against a staging API; no production login or payment UI until backend is ready.
+
+**Current iteration note:** the local profile and backup tools are implemented on this branch. Cloud identity, server-side migration and sync are not implemented. Manual iPhone/Safari restore testing remains required.
 
 ## Phase 2 — Backend and identity
 - Provision staging backend and PostgreSQL.
