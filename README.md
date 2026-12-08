@@ -6,7 +6,8 @@
 ## Features
 - Monthly calendar and configurable repeating cycle, including custom cycle lengths
 - Per-date overrides: work, off, or restore cycle
-- Shift times, cycle anchor date, pay per shift / hourly rate / monthly salary\n- Monthly advance deduction and expected remaining pay
+- Shift times, cycle anchor date, pay per shift / hourly rate / monthly salary
+- Monthly advance deduction and expected remaining pay
 - Monthly shift/hour/income estimates
 - Export visible month as an iCalendar (.ics) file
 - Local browser storage
